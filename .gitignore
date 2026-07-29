@@ -1,0 +1,13 @@
+.vs/
+.verify-build/
+bin/
+obj/
+node_modules/
+dist/
+Logs/
+Uploads/
+*.user
+*.suo
+*.userprefs
+.vscode/
+appsettings.Development.json
