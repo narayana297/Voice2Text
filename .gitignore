@@ -11,3 +11,4 @@ Uploads/
 *.userprefs
 .vscode/
 appsettings.Development.json
+*.publishSettings
