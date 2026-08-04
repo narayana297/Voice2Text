@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { getErrorMessage } from '../services/api'
 
 export function RegisterPage() {
   const { register, isAuthenticated } = useAuth()
@@ -26,8 +27,7 @@ export function RegisterPage() {
       await register(email, password)
       navigate('/', { replace: true })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Registration failed.'
-      setError(message)
+      setError(getErrorMessage(err, 'Registration failed. Please try again.'))
     }
   }
 

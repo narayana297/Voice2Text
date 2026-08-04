@@ -16,6 +16,41 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && !error.config?.url?.includes('/api/auth/')) {
+      const hadToken = !!localStorage.getItem('voice_to_text_token')
+      localStorage.removeItem('voice_to_text_token')
+      localStorage.removeItem('voice_to_text_user')
+      if (hadToken && !window.location.pathname.startsWith('/login')) {
+        sessionStorage.setItem('auth_redirect', 'session_expired')
+        window.location.assign('/login')
+      }
+    }
+    return Promise.reject(error)
+  },
+)
+
+interface ApiErrorPayload {
+  Message?: string
+  message?: string
+}
+
+export function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error) {
+    const payload = (error as any).response?.data as ApiErrorPayload | undefined
+    const message = payload?.Message ?? payload?.message
+    if (message) return message
+    const status: number | undefined = (error as any).response?.status
+    if (status === 401) return 'Invalid email or password.'
+    if (status === 409) return 'This email is already registered. Try signing in instead.'
+    if (status && status >= 500) return 'Something went wrong on the server. Please try again.'
+    if ((error as any).response === undefined) return 'Unable to reach the server. Check your connection and try again.'
+  }
+  return fallback
+}
+
 export async function startSession(input: { microphoneId?: string; microphoneLabel?: string; audioSourceType: AudioSourceType; meetingTitle?: string; participants: string[] }) {
   const { data } = await api.post<SessionResponse>('/api/session/start', input)
   return data

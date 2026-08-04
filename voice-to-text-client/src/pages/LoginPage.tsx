@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { getErrorMessage } from '../services/api'
 
 export function LoginPage() {
   const { login, isAuthenticated } = useAuth()
@@ -9,6 +10,14 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string>()
+  const [notice, setNotice] = useState<string>()
+
+  useEffect(() => {
+    if (sessionStorage.getItem('auth_redirect') === 'session_expired') {
+      sessionStorage.removeItem('auth_redirect')
+      setNotice('Your session has ended. Please sign in to continue.')
+    }
+  }, [])
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />
@@ -21,8 +30,7 @@ export function LoginPage() {
       await login(email, password)
       navigate('/', { replace: true })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Login failed.'
-      setError(message)
+      setError(getErrorMessage(err, 'Login failed. Please try again.'))
     }
   }
 
@@ -35,6 +43,7 @@ export function LoginPage() {
             <Stack spacing={2}>
               <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required fullWidth />
               <TextField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required fullWidth />
+              {notice && <Alert severity="info">{notice}</Alert>}
               {error && <Alert severity="error">{error}</Alert>}
               <Button type="submit" variant="contained" fullWidth size="large">Sign In</Button>
               <Typography variant="body2" sx={{ textAlign: 'center' }}>

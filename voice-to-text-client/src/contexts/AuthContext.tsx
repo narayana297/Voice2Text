@@ -16,8 +16,23 @@ export const AuthContext = createContext<AuthContextValue | null>(null)
 const TOKEN_KEY = 'voice_to_text_token'
 const USER_KEY = 'voice_to_text_user'
 
+function isTokenExpired(token: string): boolean {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()
+  } catch {
+    return true
+  }
+}
+
 function loadToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (token && isTokenExpired(token)) {
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
+    return null
+  }
+  return token
 }
 
 function loadUser(): { userId: string; email: string } | null {
